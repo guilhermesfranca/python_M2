@@ -1,0 +1,8 @@
+# Maze configuration file
+width=17
+HEIGHT=17
+ENTRY=0, 0
+EXIT=16,16
+OUTPUT_FILE=maze.txt
+PERFECT= true
+# SEED=42
