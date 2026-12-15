@@ -1,4 +1,4 @@
-from python.python_module_06.alchemy import create_air
+from alchemy import create_air
 
 print("=== Alembic 5 ===")
 print("Accessing the alchemy module using 'from alchemy import ...'")

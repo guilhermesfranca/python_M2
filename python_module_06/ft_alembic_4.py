@@ -1,4 +1,4 @@
-import python.python_module_06.alchemy as alchemy
+import alchemy as alchemy
 
 print("=== Alembic 4 ===")
 print("Accessing the alchemy module using 'import alchemy'")
