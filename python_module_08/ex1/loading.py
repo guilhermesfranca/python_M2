@@ -43,8 +43,8 @@ def analyze(available: dict[str, str]) -> None:
         print("Cannot run analysis: missing dependencies.")
         sys.exit(1)
 
-    import numpy as np
-    import pandas as pd
+    import numpy as np  # type: ignore[import-not-found]
+    import pandas as pd  # type: ignore[import-untyped]
 
     print("\nAnalyzing Matrix data...")
     data = np.random.randn(1000)
@@ -60,9 +60,9 @@ def analyze(available: dict[str, str]) -> None:
     print(f"Min:  {df['value'].min():.4f}")
     print(f"Max:  {df['value'].max():.4f}")
 
-    import matplotlib
+    import matplotlib  # type: ignore[import-not-found]
     matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
+    import matplotlib.pyplot as plt  # type: ignore[import-not-found]
     print("Generating visualization...")
     fig, ax = plt.subplots()
     ax.plot(df["index"], df["value"], linewidth=0.5)
