@@ -33,7 +33,10 @@ def display_config(config: dict[str, str]) -> None:
     else:
         db_status = "Connected to local instance"
     if api_key:
-        api_status = "Authenticated"
+        if api_key == "strong_encripted_password":
+            api_status = "Authenticated"
+        else:
+            api_status = "Unauthorized "
     else:
         api_status = "NOT SET - missing key"
     if zion:
