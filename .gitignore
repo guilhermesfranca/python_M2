@@ -1,2 +1,5 @@
 .mypy_cache
 settings.json
+.env
+__pycache__/
+*.pyc
