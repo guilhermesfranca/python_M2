@@ -99,15 +99,48 @@ class LogProcessor(DataProcessor):
 
 
 if __name__ == "__main__":
-    np = NumericProcessor()
-    tp = TextProcessor()
-    lp = LogProcessor()
-    lp.ingest(5)
-    np.ingest(5)
-    print(np.rank)
-    np.ingest([1, 2, 3])
-    print(np.rank)
-    print(np.output())
-    tp.ingest("teste")
-    tp.ingest(["list", "list1", "list2"])
-    print(tp.output())
+    print("=== Code Nexus - Data Processor ===")
+
+    numeric = NumericProcessor()
+    print()
+    print("Testing Numeric Processor...")
+    print(f"Trying to validate input '42': {numeric.validate(42)}")
+    print(f"Trying to validate input 'Hello': {numeric.validate('Hello')}")
+    print("Test invalid ingestion of string 'foo' without prior validation:")
+    try:
+        numeric.ingest("foo")  # type: ignore[arg-type]
+    except ValueError as error:
+        print(f"Got exception: {error}")
+    numbers = [1, 2, 3, 4, 5]
+    print(f"Processing data: {numbers}")
+    numeric.ingest(numbers)  # type: ignore[arg-type]
+    print("Extracting 3 values...")
+    for _ in range(3):
+        rank, value = numeric.output()
+        print(f"Numeric value {rank}: {value}")
+
+    text = TextProcessor()
+    print()
+    print("Testing Text Processor...")
+    print(f"Trying to validate input '42': {text.validate(42)}")
+    words = ["Hello", "Nexus", "World"]
+    print(f"Processing data: {words}")
+    text.ingest(words)
+    print("Extracting 1 value...")
+    rank, value = text.output()
+    print(f"Text value {rank}: {value}")
+
+    logs = LogProcessor()
+    print()
+    print("Testing Log Processor...")
+    print(f"Trying to validate input 'Hello': {logs.validate('Hello')}")
+    entries = [
+        {"log_level": "NOTICE", "log_message": "Connection to server"},
+        {"log_level": "ERROR", "log_message": "Unauthorized access!!"},
+    ]
+    print(f"Processing data: {entries}")
+    logs.ingest(entries)
+    print("Extracting 2 values...")
+    for _ in range(2):
+        rank, value = logs.output()
+        print(f"Log entry {rank}: {value}")
