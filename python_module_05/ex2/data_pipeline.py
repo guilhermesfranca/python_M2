@@ -2,11 +2,6 @@ import typing
 from abc import ABC, abstractmethod
 
 
-class ExportPlugin(typing.Protocol):
-    def process_output(self, data: list[tuple[int, str]]) -> None:
-        ...
-
-
 class DataProcessor(ABC):
     """Validate and ingest different types of data"""
     def __init__(self) -> None:
@@ -140,18 +135,56 @@ class DataStream:
                 f"remaining {len(processor.data)} on processor"
             )
 
+    def output_pipeline(self, nb: int, plugin: ExportPlugin) -> None:
+        for processor in self.processors:
+            data: list[tuple[int, str]] = []
+            for _ in range(nb):
+                if not processor.data:
+                    break
+                data.append(processor.output())
+            if data:
+                plugin.process_output(data)
+
+
+class ExportPlugin(typing.Protocol):
+    def process_output(self, data: list[tuple[int, str]]) -> None:
+        ...
+
+
+class CsvExport:
+    def process_output(self, data: list[tuple[int, str]]) -> None:
+        print("CSV Output:")
+        values = []
+        for _, texto in data:
+            values.append(texto)
+        print(",".join(values))
+
+
+class JsonExport:
+    def process_output(self, data: list[tuple[int, str]]) -> None:
+        print("JSON Output:")
+        entries = []
+        for rank, texto in data:
+            entries.append(f'"item_{rank}": "{texto}"')
+        print("{" + ", ".join(entries) + "}")
+
 
 if __name__ == "__main__":
-    print("=== Code Nexus - Data Stream ===")
+    print("=== Code Nexus - Data Pipeline ===")
     print()
     print("Initialize Data Stream...")
     ds = DataStream()
     ds.print_processors_stats()
     print()
-    print("Registering Numeric Processor")
+
+    print("Registering Processors")
     print()
     np = NumericProcessor()
+    tp = TextProcessor()
+    lp = LogProcessor()
     ds.register_processor(np)
+    ds.register_processor(tp)
+    ds.register_processor(lp)
 
     batch: list[typing.Any] = [
         "Hello world",
@@ -171,19 +204,6 @@ if __name__ == "__main__":
     ds.process_stream(batch)
     ds.print_processors_stats()
     print()
-    print("Registering other data processors")
-    print("Send the same batch again")
-    tp = TextProcessor()
-    lp = LogProcessor()
-    ds.register_processor(tp)
-    ds.register_processor(lp)
-    ds.process_stream(batch)
-    ds.print_processors_stats()
-    print()
-    print(
-        "Consume some elements from the data "
-        "processors: Numeric 3, Text 2, Log 1"
-        )
 
     for _ in range(3):
         np.output()
@@ -191,4 +211,35 @@ if __name__ == "__main__":
         tp.output()
     lp.output()
 
+    ds.print_processors_stats()
+    print()
+
+    print("Send 3 processed data from each processor to a CSV plugin:")
+    ds.output_pipeline(3, CsvExport())
+    print()
+    ds.print_processors_stats()
+    print()
+
+    second: list[typing.Any] = [
+        21,
+        ["I love AI", "LLMs are wonderful", "Stay healthy"],
+        [
+            {"log_level": "ERROR", "log_message": "500 server crash"},
+            {
+                "log_level": "NOTICE",
+                "log_message": "Certificate expires in 10 days",
+            },
+        ],
+        [32, 42, 64, 84, 128, 168],
+        "World hello",
+    ]
+    print(f"Send another batch of data: {second}")
+    ds.process_stream(second)
+    print()
+    ds.print_processors_stats()
+    print()
+
+    print("Send 5 processed data from each processor to a JSON plugin:")
+    ds.output_pipeline(5, JsonExport())
+    print()
     ds.print_processors_stats()
