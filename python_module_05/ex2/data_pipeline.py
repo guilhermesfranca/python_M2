@@ -173,6 +173,7 @@ if __name__ == "__main__":
     print("=== Code Nexus - Data Pipeline ===")
     print()
     print("Initialize Data Stream...")
+    print()
     ds = DataStream()
     ds.print_processors_stats()
     print()
@@ -201,16 +202,8 @@ if __name__ == "__main__":
     ]
     print()
     print(f"Send first batch of data on stream: {batch}")
-    ds.process_stream(batch)
-    ds.print_processors_stats()
     print()
-
-    for _ in range(3):
-        np.output()
-    for _ in range(2):
-        tp.output()
-    lp.output()
-
+    ds.process_stream(batch)
     ds.print_processors_stats()
     print()
 
