@@ -3,7 +3,6 @@ from typing import Optional
 
 from pydantic import BaseModel, Field, ValidationError
 
-
 class SpaceStation(BaseModel):
     """Represent a space station and validate its operational data."""
     station_id: str = Field(..., min_length=3, max_length=10)
